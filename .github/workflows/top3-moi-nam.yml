@@ -24,12 +24,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install --upgrade pip 'pandas>=2.2,<3' 'numpy<2.3' vnstock
+      - run: python -m pip install --upgrade pip 'pandas>=2.2,<3' requests
       - name: Tai gia
         env:
           SHARD: ${{ matrix.shard }}
           N_SHARDS: 6
-          REQUEST_PAUSE: 3.5
+          REQUEST_PAUSE: 1.5
         run: python scripts/top3_fetch_shard.py
       - uses: actions/upload-artifact@v4
         if: always()

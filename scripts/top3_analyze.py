@@ -7,6 +7,8 @@ MIN_KL = 100_000  # khối lượng bình quân phiên trong năm
 
 px = pd.concat([pd.read_csv(f, parse_dates=['date']) for f in sorted(SH.glob('price_shard_*.csv.gz'))], ignore_index=True)
 lst = pd.read_csv(SH / 'listing.csv')
+if px.close.median() > 500:  # API trả đồng → quy về nghìn đồng
+    px['close'] = px.close / 1000
 print('mã có giá:', px.symbol.nunique(), '/ danh sách:', len(lst))
 
 rows = []
