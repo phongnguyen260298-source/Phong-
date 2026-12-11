@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   fetch:
@@ -38,3 +38,24 @@ jobs:
           name: gia-day-du-${{ matrix.shard }}
           path: data/gia_day_du/
           retention-days: 7
+
+  commit:
+    needs: fetch
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: gia-day-du-*
+          path: gia_day_du
+          merge-multiple: true
+      - name: Day len nhanh data-gia (tach khoi main de khong lam nang repo)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd gia_day_du && ls -la
+          git init -q -b data-gia
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A && git commit -q -m "Gia OHLCV den $(date +%F)"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" data-gia
