@@ -10,15 +10,16 @@ import requests
 SHARD = int(os.getenv('SHARD', '0'))
 N_SHARDS = int(os.getenv('N_SHARDS', '6'))
 PAUSE = float(os.getenv('REQUEST_PAUSE', '1.5'))
-OUT = Path('data/top3_nam/shards'); OUT.mkdir(parents=True, exist_ok=True)
+OUT = Path(os.getenv('OUT_DIR', 'data/top3_nam/shards')); OUT.mkdir(parents=True, exist_ok=True)
 BASE = 'https://trading.vietcap.com.vn/api/'
 EXCH = {'HSX': 'HOSE', 'HOSE': 'HOSE', 'HNX': 'HNX', 'UPCOM': 'UPCOM'}
 S = requests.Session()
 S.headers.update({'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36',
                   'Accept': 'application/json', 'Content-Type': 'application/json',
                   'Referer': 'https://trading.vietcap.com.vn/', 'Origin': 'https://trading.vietcap.com.vn'})
-TO = int(datetime(2026, 1, 1).timestamp())
-COUNT = len(pd.bdate_range('2021-12-01', '2025-12-31')) + 5
+TO_DATE = os.getenv('TO_DATE', '2026-01-01')
+TO = int(datetime.fromisoformat(TO_DATE).timestamp())
+COUNT = len(pd.bdate_range(os.getenv('START', '2021-12-01'), TO_DATE)) + 5
 
 time.sleep(random.uniform(0, 3))
 
@@ -59,6 +60,8 @@ for i, sym in enumerate(symbols, 1):
         if not d or not d.get('t'):
             raise RuntimeError('EMPTY')
         z = pd.DataFrame({'date': pd.to_datetime(pd.to_numeric(d['t']), unit='s', utc=True).tz_convert('Asia/Ho_Chi_Minh').tz_localize(None).normalize(),
+                          'open': pd.to_numeric(d['o'], errors='coerce'), 'high': pd.to_numeric(d['h'], errors='coerce'),
+                          'low': pd.to_numeric(d['l'], errors='coerce'),
                           'close': pd.to_numeric(d['c'], errors='coerce'), 'volume': pd.to_numeric(d['v'], errors='coerce')})
         z = z.dropna(subset=['close']).drop_duplicates('date').sort_values('date')
         z['symbol'] = sym
