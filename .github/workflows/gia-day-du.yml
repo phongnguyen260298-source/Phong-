@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '.github/workflows/gia-day-du.yml'
+      - 'scripts/top3_fetch_shard.py'
   workflow_dispatch:
 
 permissions:

@@ -48,6 +48,15 @@ lst = lst.drop_duplicates('symbol').sort_values('symbol').reset_index(drop=True)
 if SHARD == 0:
     lst[['symbol', 'exchange']].to_csv(OUT / 'listing.csv', index=False)
 symbols = [s for i, s in enumerate(lst.symbol) if i % N_SHARDS == SHARD]
+if SHARD == 0:
+    symbols += ['VNINDEX', 'VN30']  # chỉ số tham chiếu
+    try:
+        ind = call('GET', 'https://iq.vietcap.com.vn/api/iq-insight-service/v2/company/search-bar?language=1')['data']
+        pd.DataFrame([{'symbol': c.get('code'), 'ten': c.get('name'),
+                       'nganh_c2': (c.get('icbLv2') or {}).get('name'), 'nganh_c3': (c.get('icbLv3') or {}).get('name')}
+                      for c in ind]).to_csv(OUT / 'nganh.csv', index=False)
+    except Exception as e:
+        print('Không lấy được ngành:', e, flush=True)
 print(f'shard {SHARD}: {len(symbols)}/{len(lst)} mã', flush=True)
 
 frames, errors = [], []
